@@ -1,13 +1,13 @@
 /*
   MultiWiiCopter by Alexandre Dubus
   www.multiwii.com
-  July  2012     V2.1  ( Feb 2020 modified for opticalflow )
+  July  2012     V2.1  ( Feb 2020 modified for opticalflow ) -> Dec 2026 modified for Serial Tx of optflow
 */
 /*
  기본 작동 안정적 - 합격
  
  New Test - Pro Mini 에 ATK PMW3901 연결
- aux2_tmp 는 3 ~ 4,  angleTrim 은  12, -2 OK
+ aux2_tmp 는 4 ~ 6,  angleTrim 은  5, -3 OK
  Hovering Throttle : 500mAh 배터리 장착 시 1414 -> 1450 배터리 전압강하에 따라 변동
  현재 통신은 115200 bps 임 ( config line 30 )
 
