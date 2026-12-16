@@ -674,15 +674,15 @@ void loop () {
   }
   #endif
   
-//  for FB9  -6, 4, 4, 8      for FB13  8, -2  ( 6, 0 ) -> 500mA BAT 10, 0
+// for FB13  Hovering  4, -2
 
   if (sonarAlt < 50) {        // 이륙 후 기체 흐름 현상이 발생하므로 50cm 이상은 보정값으로 대체
-    conf.angleTrim[0] = 0;    //-6;   // 이륙 전 초기 Roll 값
-    conf.angleTrim[1] = 0;    //4;    // 이륙 전 초기 Pitch 값
+    conf.angleTrim[0] = 0;    // 이륙 전 초기 Roll 값
+    conf.angleTrim[1] = 0;    // 이륙 전 초기 Pitch 값
   } else {
 
-    conf.angleTrim[0] = 5;    // 8;    //4;    // 0  Hovering Test 후 확정   Roll   +  우측으로
-    conf.angleTrim[1] = -3;   // -2;   //8;    // 8  Hovering Test 후 확정   Pitch  -  후방으로
+    conf.angleTrim[0] = 4;    // Hovering Test 후 확정   Roll   +  우측으로
+    conf.angleTrim[1] = -2;   // Hovering Test 후 확정   Pitch  -  후방으로
 
   }
   
