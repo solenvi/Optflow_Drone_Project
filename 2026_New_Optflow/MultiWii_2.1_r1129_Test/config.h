@@ -22,16 +22,16 @@
 #define SONAR_BARO_FUSION_RATIO 0.0    //0.0-1.0 amount of each sensor value, 0 = proportionnel between LC and HC
 
 // ---- 광류 위치 유지 튜닝 : A / B 중 하나만 켜고 비교 ----
-// A : 현재 방식 ( OF_DEADBAND 를 작게 해서 P 를 간접적으로 약하게 함 )
-#define OF_DEADBAND     2     // 5  15  50
-#define OF_P_PERCENT  100     // 즉시 반응 보정(P) 크기 %
-#define OF_I_PERCENT  100     // 위치 누적 보정(I) 크기 % ( 100 = 예전과 같음 )
-#define OF_FILTER       1     // 광류 평균 필터 1 = 끔
-// B : 추천 방식 ( OF_DEADBAND 는 원래 목적대로, P 를 직접 낮추고 필터로 튀는 값 완화 )
-//#define OF_DEADBAND     8
-//#define OF_P_PERCENT   50
-//#define OF_I_PERCENT  100
-//#define OF_FILTER       2     // 2 / 4 / 8 : 클수록 부드럽지만 반응 느림
+// A : 이전 방식 ( OF_DEADBAND 를 작게 해서 P 를 간접적으로 약하게 함 ) - 움찔거림 있음
+//#define OF_DEADBAND     2     // 5  15  50
+//#define OF_P_PERCENT  100     // 즉시 반응 보정(P) 크기 %
+//#define OF_I_PERCENT  100     // 위치 누적 보정(I) 크기 % ( 100 = 예전과 같음 )
+//#define OF_FILTER       1     // 광류 평균 필터 1 = 끔
+// B : 현재 방식 ( OF_DEADBAND 는 원래 목적대로, P 를 직접 정하고 필터로 튀는 값 완화 ) - 비행 확인: 움찔거림 없음
+#define OF_DEADBAND     8
+#define OF_P_PERCENT   70     // 50 -> 70 ( 50 은 덜 붙잡는 느낌 )
+#define OF_I_PERCENT  150     // 100 -> 150
+#define OF_FILTER       2     // 2 / 4 / 8 : 클수록 부드럽지만 반응 느림
 //#define OF_I_LIMIT  20000     // 위치 누적 한계 ( I 100% 에서 최대 2도, 32000 이하로 )
 #define OF_ROTATE_I
 //#define OF_DEBUG_TX      // 벤치 점검용: 시동 꺼진 상태에서 광류 값을 Nano USB 로 출력 (점검 후 반드시 끌 것)
@@ -40,6 +40,7 @@
 #define OF_SIGN_RIGHT  -1     // 기체를 오른쪽으로 밀었을 때 vR 가 + 가 되도록 ( 1 / -1 )
 #define OF_GYRO_COMP_ROLL   0 // 기울기 보정 % ( 0 = 끔 )
 #define OF_GYRO_COMP_PITCH  0
+#define OF_YAW_COMP         0 // 카메라 위치 보정 ( 카메라가 중심에서 앞쪽 10cm ), 고도 100cm 기준 %, 0 = 끔
 //#define NAV_SLEW_RATE 50   // 출력 신호가 입력 신호에 따라가는 비율 - 너무 높으면 Overshoot
 
 #define ALLOW_ARM_DISARM_VIA_TX_YAW

@@ -86,6 +86,15 @@ void Optflow_receive() {        // Serial.ino 의 evaluateCommand() 에서 호�
 #ifndef OF_GYRO_COMP_PITCH
   #define OF_GYRO_COMP_PITCH  0
 #endif
+// 카메라 위치(레버암) 보정 : 카메라가 기체 중심에서 앞쪽에 있으면, 기체가 제자리에서 요(YAW) 회전만 해도
+// 카메라는 옆으로 이동하므로 좌우로 움직인 것처럼 읽힘. 이 값을 요 각속도로 빼 줌.
+//   - 가짜 좌우 속도 = 요 각속도 x 카메라 거리 / 고도  이므로 고도(sonarAlt)로 나눠서 자동 조정
+//   - 단위 : 고도 100cm 기준 % ( 0 = 끔 ), 부호는 벤치 점검으로 결정
+//   - 롤/피치 회전은 앞쪽 카메라를 위아래로만 움직이므로 보정 필요 없음
+#ifndef OF_YAW_COMP
+  #define OF_YAW_COMP  0
+#endif
+#define OF_YAW_COMP_MIN_ALT  30     // 이보다 낮은 고도(cm)에서는 30cm 로 계산 ( 0 으로 나누기 / 과보정 방지 )
 
 /* PID calculations. Outputs optflow_angle[ROLL],  optflow_angle[PITCH] */
 inline void Optflow_update() {
@@ -170,6 +179,12 @@ inline void	Optflow_read() {
   // 기울기(자이로) 보정
   fwd   -= (int16_t)((int32_t)gyroData[PITCH] * OF_GYRO_COMP_PITCH / 100);
   right -= (int16_t)((int32_t)gyroData[ROLL]  * OF_GYRO_COMP_ROLL  / 100);
+
+  // 카메라 위치(레버암) 보정 : 요 회전 시 생기는 가짜 좌우 속도 제거 ( 고도가 높을수록 작아짐 )
+  #if OF_YAW_COMP != 0
+    int16_t alt = sonarAlt < OF_YAW_COMP_MIN_ALT ? OF_YAW_COMP_MIN_ALT : sonarAlt;
+    right -= (int16_t)((int32_t)gyroData[YAW] * OF_YAW_COMP / alt);
+  #endif
 
   optflow_pos[PITCH] = aux2_tmp * fwd;
   optflow_pos[ROLL]  = aux2_tmp * right;
