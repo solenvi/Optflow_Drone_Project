@@ -14,7 +14,7 @@
 #define GY_86               // Chinese 10 DOF with  MPU6050 HMC5883L MS5611, LLC
 
 #define YAW_DIRECTION 1
-//#define DEADBAND 5          // test
+#define DEADBAND 6           // 스틱 중립 ±6us 를 0 으로 (중립 오차로 인한 요 회전, 광류 보정 꺼짐 방지)
 
 #define SONAR_BARO_FUSION              //mix sonar value with baro
 #define SONAR_BARO_FUSION_LC  130      //130 for FB9   //cm, low cut, below = full sonar
