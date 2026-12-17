@@ -14,6 +14,21 @@ static uint16_t of_rx_range = 0;              // Pro Mini 가 보낸 거리 (cm)
 static uint32_t of_rx_time = 0;               // 마지막 패킷 수신 시각 (ms)
 static uint8_t  of_rx_ok = 0;                 // 한 번이라도 수신했는지
 
+// ---- 광류 P / I 이득과 필터 ( config.h 에서 설정, 없으면 예전과 같은 동작 ) ----
+#ifndef OF_P_PERCENT
+  #define OF_P_PERCENT   100      // 즉시 반응 보정(P) 크기 %
+#endif
+#ifndef OF_I_PERCENT
+  #define OF_I_PERCENT   100      // 위치 누적 보정(I) 크기 % ( 100 = 예전 I / 1000 )
+#endif
+#ifndef OF_I_LIMIT
+  #define OF_I_LIMIT     20000    // 위치 누적 한계 ( 20000 x I 100% = 최대 2도 )
+#endif
+#ifndef OF_FILTER
+  #define OF_FILTER      1        // 광류 평균 필터 : 1 = 끔, 2 / 4 / 8 = 클수록 부드럽지만 반응 느림
+#endif
+static int32_t of_filt_dx = 0, of_filt_dy = 0;   // 필터 상태 ( x16 고정소수점 )
+
 inline void initOptflow() {     // 5, 6번 핀은 더 이상 사용하지 않음 (Serial 수신으로 변경)
 }
 
@@ -22,9 +37,21 @@ uint8_t Optflow_dataOk() {      // 최근 OF_RX_TIMEOUT_MS 안에 Pro Mini 패�
 }
 
 void Optflow_receive() {        // Serial.ino 의 evaluateCommand() 에서 호출 (MSP_SET_OPTFLOW)
-  of_rx_dx    = read16();
-  of_rx_dy    = read16();
+  int16_t dx  = read16();
+  int16_t dy  = read16();
   of_rx_range = read16();
+
+  // 평균 필터 ( 지수 이동 평균, 패킷 1개마다 1번 ) : 순간적으로 튀는 값이 P 항에 바로 들어가지 않게 함
+  if (!Optflow_dataOk()) {                 // 데이터가 끊겼다 다시 들어오면 필터를 새 값으로 시작
+    of_filt_dx = (int32_t)dx << 4;
+    of_filt_dy = (int32_t)dy << 4;
+  } else {
+    of_filt_dx += (((int32_t)dx << 4) - of_filt_dx) / OF_FILTER;
+    of_filt_dy += (((int32_t)dy << 4) - of_filt_dy) / OF_FILTER;
+  }
+  of_rx_dx    = of_filt_dx / 16;
+  of_rx_dy    = of_filt_dy / 16;
+
   of_rx_time  = millis();
   of_rx_ok    = 1;
 }
@@ -102,18 +129,18 @@ inline void Optflow_update() {
         // 스틱이 중립에서 멀수록 보정을 약하게
         int16_t vel = (int32_t)optflow_pos[axis] * (OF_DEADBAND - abs(rcCommand[axis])) / OF_DEADBAND;
 
-        optflowErrorI[axis] = constrain(optflowErrorI[axis] + vel, -20000, 20000);   // 위치 (속도 누적)
+        optflowErrorI[axis] = constrain((int32_t)optflowErrorI[axis] + vel, -OF_I_LIMIT, OF_I_LIMIT);   // 위치 (속도 누적)
 
         // 움직이는 반대 방향으로 기울임 : 앞으로 흐르면 PITCH 를 뒤로(-), 오른쪽으로 흐르면 ROLL 을 왼쪽으로(-)
-        optflow_angle[axis] = -vel;
+        optflow_angle[axis] = -(int16_t)((int32_t)vel * OF_P_PERCENT / 100);
       }
     } else {
       optflow_angle[0] = 0; optflow_angle[1] = 0;
     }
 
-    // Apply I-term unconditionally ( 예전과 같은 이득 : I / 1000 )
+    // Apply I-term unconditionally ( OF_I_PERCENT 100 = 예전과 같은 이득 : I / 1000 )
     for(axis=0; axis<2; axis++) {
-      optflow_angle[axis] = constrain(optflow_angle[axis] - (int16_t)((int32_t)optflowErrorI[axis] * 5 / 5000), -300, 300);
+      optflow_angle[axis] = constrain(optflow_angle[axis] - (int16_t)((int32_t)optflowErrorI[axis] * OF_I_PERCENT / 100000), -300, 300);
     }
 
   } else if(optflowUse) { // switch mode off
