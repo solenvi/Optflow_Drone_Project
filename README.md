@@ -1,5 +1,7 @@
 # Optflow_Drone_Project
 
+I assume no responsibility for any issues that may arise from the use of this code. Please use it for reference purposes only.
+
 광류(Optical Flow) 센서와 레이저 거리 센서로 위치를 유지하는 쿼드콥터 (MultiWii 2.1 개조).
 
 - **비행제어기**: Arduino Nano (MultiWii 2.1, `2026_New_Optflow/MultiWii_2.1_r1129_Test`)
